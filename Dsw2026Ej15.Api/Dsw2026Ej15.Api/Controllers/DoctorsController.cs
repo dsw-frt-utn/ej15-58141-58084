@@ -4,8 +4,6 @@ using Dsw2026Ej15.Domain.Exceptions;
 using Dsw2026Ej15.Domain.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
-using Dsw2026Ej15.Domain.Exceptions;
 
 namespace Dsw2026Ej15.Api.Controllers
 {
@@ -20,47 +18,52 @@ namespace Dsw2026Ej15.Api.Controllers
             _persistencia = persistencia;
         }
         [HttpPost]
-        public IActionResult CreateDoctor(DoctorModel.Request request)
+        public async Task<IActionResult> CreateDoctor(DoctorModel.Request request)
         {
-            if (string.IsNullOrWhiteSpace(request.Name) ||
-        string.IsNullOrWhiteSpace(request.LicenceNumber))
+            if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.LicenceNumber))
             {
-                throw new ValidationException(
-                    "Nombre y Matricula son requeridos");
+                throw new ValidationException("Nombre y Matricula son requeridos");
             }
 
             var speciality = _persistencia.GetSpecialityById(request.SpecialityId);
 
-            if (speciality == null)
+            if (speciality is null)
             {
-                throw new ValidationException(
-                    "Especialidad no Existe");
+                throw new ValidationException("Especialidad no Existe");
             }
+
+            var doctor = new Doctor(request.Name, request.LicenceNumber, speciality);
+
+            _persistencia.SaveDoctor(doctor);
+
+            return Created();
 
         }
 
         [HttpGet]
-        public IActionResult GetDoctors()
+        public async Task<IActionResult> GetDoctors()
         {
-            var doctors = _persistencia
+            List<DoctorModel.Response> doctors = _persistencia
                 .GetActiveDoctors()
-                .Select(d => new
-                {
-                    d.Id,
-                    d.Name,
-                    d.LicenceNumber,
-                    SpecialityName = d.Speciality.Name
-                });
-
+                .Select(d => new DoctorModel.Response(
+                    d.Id, 
+                    d.Name, 
+                    d.LicenceNumber, 
+                    d.Speciality.Name)
+                ).ToList();
+          
             return Ok(doctors);
-            }
+        }
+
+                     
         [HttpGet("{id}")]
-        public IActionResult GetDoctor(Guid id)
+        public async Task<IActionResult> GetDoctor(Guid id)
         {
             var doctor = _persistencia.GetDoctorById(id);
 
             if (doctor == null || !doctor.IsActive)
-                return NotFound();
+
+                throw new ValidationException("Medico inexistente o inactivo");
 
             return Ok(new
             {
@@ -70,12 +73,12 @@ namespace Dsw2026Ej15.Api.Controllers
             });
         }
         [HttpDelete("{id}")]
-        public IActionResult DeleteDoctor(Guid id)
+        public async Task<IActionResult> DeleteDoctor(Guid id)
         {
             var doctor = _persistencia.GetDoctorById(id);
 
             if (doctor == null || !doctor.IsActive)
-                return NotFound();
+                throw new ValidationException("Medico inexistente o inactivo");
 
             doctor.IsActive = false;
 

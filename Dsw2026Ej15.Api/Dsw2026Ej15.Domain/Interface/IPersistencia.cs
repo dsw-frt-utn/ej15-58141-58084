@@ -14,5 +14,7 @@ namespace Dsw2026Ej15.Domain.Interface
 
         Doctor? GetDoctorById(Guid id);
 
+        void UpdateDoctor(Doctor doctor);
+
     }
 }

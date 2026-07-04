@@ -51,5 +51,7 @@ namespace Dsw2026Ej15.Data
         {
             return _doctors.FirstOrDefault(d => d.Id == id);
         }
+
+        public void UpdateDoctor(Doctor doctor){}
     }
 }
