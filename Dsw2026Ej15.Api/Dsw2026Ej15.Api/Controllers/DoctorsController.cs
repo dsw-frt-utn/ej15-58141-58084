@@ -3,9 +3,6 @@ using Dsw2026Ej15.Domain.Entities;
 using Dsw2026Ej15.Domain.Exceptions;
 using Dsw2026Ej15.Domain.Interface;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
-using System.Globalization;
-using Dsw2026Ej15.Domain.Exceptions;
 
 namespace Dsw2026Ej15.Api.Controllers
 {
@@ -19,24 +16,27 @@ namespace Dsw2026Ej15.Api.Controllers
         {
             _persistencia = persistencia;
         }
+
         [HttpPost]
         public IActionResult CreateDoctor(DoctorModel.Request request)
         {
-            if (string.IsNullOrWhiteSpace(request.Name) ||
-        string.IsNullOrWhiteSpace(request.LicenceNumber))
+            if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.LicenseNumber))
             {
-                throw new ValidationException(
-                    "Nombre y Matricula son requeridos");
+                throw new ValidationException("Nombre y Matricula son requeridos");
             }
 
             var speciality = _persistencia.GetSpecialityById(request.SpecialityId);
 
             if (speciality == null)
             {
-                throw new ValidationException(
-                    "Especialidad no Existe");
+                throw new ValidationException("Especialidad no Existe");
             }
 
+            var newDoctor = new Doctor(request.Name, request.LicenseNumber, speciality);
+
+            _persistencia.SaveDoctor(newDoctor);
+
+            return Created();
         }
 
         [HttpGet]
@@ -48,12 +48,13 @@ namespace Dsw2026Ej15.Api.Controllers
                 {
                     d.Id,
                     d.Name,
-                    d.LicenceNumber,
+                    d.LicenseNumber,
                     SpecialityName = d.Speciality.Name
                 });
 
             return Ok(doctors);
-            }
+        }
+
         [HttpGet("{id}")]
         public IActionResult GetDoctor(Guid id)
         {
@@ -65,10 +66,11 @@ namespace Dsw2026Ej15.Api.Controllers
             return Ok(new
             {
                 doctor.Name,
-                doctor.LicenceNumber,
+                doctor.LicenseNumber,
                 SpecialityName = doctor.Speciality.Name
             });
         }
+
         [HttpDelete("{id}")]
         public IActionResult DeleteDoctor(Guid id)
         {
@@ -82,7 +84,4 @@ namespace Dsw2026Ej15.Api.Controllers
             return NoContent();
         }
     }
-
-    }
-    
-    
+}

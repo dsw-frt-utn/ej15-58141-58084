@@ -2,6 +2,6 @@
 {
     public record DoctorModel
     {
-        public record Request(string Name, string LicenceNumber, Guid SpecialityId);
+        public record Request(string Name, string LicenseNumber, Guid SpecialityId);
     }
 }
