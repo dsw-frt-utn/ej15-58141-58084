@@ -1,6 +1,7 @@
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-
+using Dsw2026Ej15.Domain.Exceptions;
+using Microsoft.AspNetCore.Http;
+using System;
+using System.Threading.Tasks;
 
 namespace Dsw2026Ej15.Api.Middleware
 {
@@ -22,19 +23,13 @@ namespace Dsw2026Ej15.Api.Middleware
             catch (ValidationException ex)
             {
                 context.Response.StatusCode = 400;
-
                 await context.Response.WriteAsync(ex.Message);
             }
             catch (Exception)
             {
                 context.Response.StatusCode = 500;
-
-                await context.Response.WriteAsync(
-                    "Internal Server Error");
+                await context.Response.WriteAsync("Internal Server Error");
             }
         }
     }
 }
-
-
-
